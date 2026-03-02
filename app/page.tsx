@@ -1,102 +1,71 @@
-import Image from "next/image";
+import { Suspense } from "react";
 
-export default function Home() {
+import CharactersSkeleton from "./components/Character/Skeleton/charactersGrid";
+import EpisodesTable from "./components/Episodes/episodesTable";
+import AlertMessage from "./components/Episodes/alertMessage";
+import Footer from "./components/Footer/footer";
+import TableCharacters from "./components/Table/tableCharacters";
+
+import { getCharacters } from "./services/characters";
+interface HomePageProps {
+  searchParams: Promise<{
+    table1Page: string;
+    table2Page: string;
+    selectedCharacter1: string;
+    selectedCharacter2: string;
+  }>;
+}
+
+export default async function Home({
+  searchParams
+}: HomePageProps) {
+
+  const params = await searchParams;
+
+  const table1Page = Number(params.table1Page) || 1;
+  const table2Page = Number(params.table2Page) || 1;
+
+  const idCharacter1 = params.selectedCharacter1;
+  const idCharacter2 = params.selectedCharacter2;
+
+  const [table1InitialData, table2InitialData] = await Promise.all([
+    getCharacters(table1Page),
+    getCharacters(table2Page)
+  ]);
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div >
+      <main className="flex pl-2.5 pr-2.5 gap-3 mt-3.5">
+        <section className="w-[50%] ">
+          <Suspense fallback={<CharactersSkeleton />} >
+            <TableCharacters
+              title={"Character #1"}
+              initialData={table1InitialData}
+              keyParam={'table1Page'}
+              initialPage={table1Page} />
+          </Suspense>
+        </section>
+        <div className="border" />
+        <section className="w-[50%]">
+          <Suspense fallback={<CharactersSkeleton />} >
+            <TableCharacters
+              title={"Character #2"}
+              initialData={table2InitialData}
+              keyParam={'table2Page'}
+              initialPage={table2Page} />
+          </Suspense>
+        </section>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+      {
+        idCharacter1 && idCharacter2 ? (
+          <div className="flex justify-center mt-4">
+            <EpisodesTable characterId1={idCharacter1} characterId2={idCharacter2} />
+          </div>
+        ) : <AlertMessage />
+      }
+      <footer className="h-16 mt-16">
+        <Footer />
       </footer>
     </div>
   );
