@@ -19,8 +19,7 @@ export const getCharacters = async (page: number): Promise<ApiResponse> => {
   );
 
   if (!res.ok) {
-    console.error(`Status: ${res.status} - ${res.statusText}`);
-    return null as unknown as ApiResponse;
+    throw new Error(`Failed to fetch character: ${res.status}`);
   }
   return res.json();
 };
