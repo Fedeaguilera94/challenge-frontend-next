@@ -28,10 +28,8 @@ export default async function Home({
   const idCharacter1 = params.selectedCharacter1;
   const idCharacter2 = params.selectedCharacter2;
 
-  const [table1InitialData, table2InitialData] = await Promise.all([
-    getCharacters(table1Page),
-    getCharacters(table2Page)
-  ]);
+  const table1Promise = getCharacters(table1Page);
+  const table2Promise = getCharacters(table2Page);
 
   return (
     <div >
@@ -40,7 +38,7 @@ export default async function Home({
           <Suspense fallback={<CharactersSkeleton />} >
             <TableCharacters
               title={"Character #1"}
-              initialData={table1InitialData}
+              promise={table1Promise}
               keyParam={'table1Page'}
               initialPage={table1Page} />
           </Suspense>
@@ -50,7 +48,7 @@ export default async function Home({
           <Suspense fallback={<CharactersSkeleton />} >
             <TableCharacters
               title={"Character #2"}
-              initialData={table2InitialData}
+              promise={table2Promise}
               keyParam={'table2Page'}
               initialPage={table2Page} />
           </Suspense>
